@@ -55,7 +55,7 @@ This runs the **100% real Muqayyim microservices stack** with **zero credit card
    | `SEED_CURATED_PROFESSIONS` | `true` *(auto-seeds 19 curated IT roles on first startup)* |
    | `PROFESSION_SOURCES` | `curated,manual` |
 
-   *(Optional: override `LLM_MODEL` if your Gemini key uses a different model, e.g. `gemini-2.5-flash` or `gemini-2.0-flash`.)*
+   *(Optional: override `LLM_MODEL` if your Gemini key uses a different model, e.g. `gemini-3.8-flash`.)*
 
 4. Click **Deploy Web Service**. Once it shows **Live**, verify:
    ```

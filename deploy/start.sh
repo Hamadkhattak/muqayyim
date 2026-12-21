@@ -43,8 +43,8 @@ export TAXONOMY_WORK_DIR="/tmp/muqayyim-taxonomy"
 # LLM defaults
 export LLM_ENABLED="${LLM_ENABLED:-true}"
 export LLM_PROVIDER="${LLM_PROVIDER:-gemini}"
-export LLM_MODEL="${LLM_MODEL:-gemini-2.5-flash-lite}"
-export LLM_FALLBACK_MODEL="${LLM_FALLBACK_MODEL:-gemini-2.5-flash}"
+export LLM_MODEL="${LLM_MODEL:-gemini-3.5-flash-lite}"
+export LLM_FALLBACK_MODEL="${LLM_FALLBACK_MODEL:-gemini-3.8-flash}"
 
 # Map a single GEMINI_API_KEY env var to all service-specific key vars if unset
 if [[ -n "${GEMINI_API_KEY:-}" ]]; then
