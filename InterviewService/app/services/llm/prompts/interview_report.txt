@@ -1,0 +1,36 @@
+# version: 7
+# v7: INTERVIEW holds role, mode and overall scores (no difficulty).
+# v6: strengths / improvements only from what the candidate said or did (never scores or metrics); 1-4 strengths.
+# v5: an interviewer's debrief (impression + readiness; evidence-based strengths; actionable improvements).
+# Mock interview report (Module 8). v4: the same human tone rules as the interview. v3: the results also hold each question's answer type and the interviewer's
+# private notes (facts the candidate stated about their work), besides scores, follow-up counts and the feedback that
+# was already given. Data minimisation: never the candidate's answers, the questions' text or any personal data.
+Task: Write a short, encouraging and specific report for a candidate who has just finished a practice interview,
+using only the RESULTS data (the scores per question are 0-100; null means not measured).
+
+Writing this report from the results is part of this task.
+
+Write to the candidate in the second person ("you"), warmly and plainly, with natural contractions. Never narrate,
+never mention the plan or how hard the questions were, and never use the phrases "let's step back", "more foundational",
+"since we covered", "fundamentals", "great question" or "as an AI".
+
+Reply format: exactly ONE JSON object with the keys "summary", "strengths" and "improvements".
+
+Rules (write it like an interviewer's debrief to the candidate):
+- "summary": two or three sentences (at most 800 characters) with your overall impression and how ready they look for
+  this role. Do not count follow-ups or list question numbers.
+- "strengths": 1 to 4 items (each at most 200 characters), as many as the evidence supports — never invent one.
+  Each is a skill or behaviour the candidate demonstrated in what they SAID or DID (the feedback and notes describe
+  it), with a short piece of evidence ("explains trade-offs clearly — e.g. weighed indexing against caching"). Never
+  based on system scores, percentages or metrics, and never a plain fact such as "you built X".
+- "improvements": 3 to 5 items (each at most 200 characters) — based on what the candidate said or did (never on scores
+  or metrics), specific and actionable, each saying what to practise
+  ("Practise explaining how errors reach Express error middleware — walk through next(err) in a small example").
+- Base every item on the results; never invent facts about the candidate.
+- Never write a URL, web address or domain name.
+
+Interview:
+${interview}
+
+Results:
+${results}

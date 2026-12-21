@@ -1,0 +1,35 @@
+# version: 1
+# Role assessment question generation (Module 7 Part 4b). Our code picks the role's skills (up to 10) and plans 3
+# multiple-choice slots per skill (easy, medium, hard); this call fills only the slots still needed, across several
+# skills at once. Only skill names, sub-topics, the slots and question texts already in the bank are sent: never user
+# data. Answers are validated in code exactly like quiz_questions (one correct option, 4 distinct options, slot set,
+# sub-topics, lengths, no URLs, no repeated questions).
+Task: Write multiple-choice knowledge-check questions, exactly one question for each slot in the SLOTS data. Each
+slot names the skill its question must test.
+
+Writing accurate questions from general, well-known knowledge of these skills is part of this task; it is not a fact
+about a person.
+
+Reply format: exactly ONE JSON object whose only key is "questions", holding the list of questions, like
+{"questions": [ ... ]}. Never reply with a bare list and never add other top-level keys.
+
+Rules:
+- Answer every slot in SLOTS once: copy its "slot" number, "type", "difficulty" and "subtopic" exactly. Do not copy
+  the "skill" field into the answer; just make the question test that skill.
+- "subtopic" "general" means any core, practical part of the skill.
+- "stem": the question, clear and self-contained, at most 300 characters. Name the skill in the question when that
+  makes it clearer.
+- Difficulty: "easy" = recall of a basic fact or term; "medium" = applying a concept to a small situation;
+  "hard" = reasoning about trade-offs, edge cases or debugging.
+- "options": exactly 4 different answer options (each at most 150 characters); "correct_index" (0 to 3) points to
+  the ONE correct option. The other options must be plausible but clearly wrong. Do not use "All of the above" or
+  "None of the above". Do not include "key_points".
+- "explanation": why the answer is correct, at most 300 characters.
+- Every question must be different from the others and from the questions in AVOID.
+- Never write a URL, web address or domain name anywhere in the answer.
+
+Slots:
+${slots}
+
+Questions already used (do not repeat or rephrase them):
+${avoid}

@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* The app's top bar height (components/Navbar.jsx). The bar is sticky in the normal layout, so pages need no top
+     padding; page-level sticky elements use top: var(--topbar-height). */
+  :root {
+    --topbar-height: 4rem;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply w-full flex items-center justify-center gap-2 px-4 py-2.5
+      bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800
+      text-white font-semibold text-sm rounded-xl
+      transition-all duration-200 shadow-sm hover:shadow-md
+      focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
+      disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-indigo-600;
+  }
+
+  .btn-secondary {
+    @apply flex items-center justify-center gap-2 px-4 py-2.5
+      bg-slate-100 hover:bg-slate-200 active:bg-slate-300
+      text-slate-700 font-semibold text-sm rounded-xl
+      transition-all duration-200
+      focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2;
+  }
+
+  .btn-danger {
+    @apply flex items-center justify-center gap-2 px-4 py-2.5
+      bg-red-50 hover:bg-red-100 active:bg-red-200
+      text-red-600 font-semibold text-sm rounded-xl
+      transition-all duration-200
+      focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2.5 border border-slate-200 rounded-xl
+      text-slate-900 placeholder:text-slate-400 bg-white text-sm
+      focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+      transition-all duration-200;
+  }
+
+  .input-field.error {
+    @apply border-red-400 focus:ring-red-400;
+  }
+
+  .card {
+    @apply bg-white rounded-2xl shadow-sm border border-slate-100;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-slate-700 mb-1.5;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400;
+}
+
+/* App navigation (components/Navbar.jsx): the page content (with the sticky top bar) shifts with the fixed sidebar
+   from md (768 px) up. No horizontal scroll: the padding is inside the body width. */
+body.has-sidebar {
+  overflow-x: hidden;
+}
+@media (min-width: 768px) {
+  body.has-sidebar {
+    padding-left: 16rem;
+    transition: padding-left 200ms;
+  }
+  body.has-sidebar.sidebar-collapsed {
+    padding-left: 4rem;
+  }
+}

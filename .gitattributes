@@ -1,0 +1,20 @@
+# Binary files: never convert line endings or diff as text.
+*.pdf binary
+*.doc binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.task binary
+*.wasm binary
+*.faiss binary
+*.safetensors binary
+*.onnx binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+
+*.sh text eol=lf

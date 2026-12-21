@@ -1,0 +1,18 @@
+# version: 1
+# Skill sub-topics for quizzes (Module 7). Only the skill name is sent (no user data). The answer is cached per
+# normalised skill in ai_db.skill_topics and reused for every user.
+Task: List the main sub-topics a learner must understand to be competent in the skill in the SKILL data. The list
+is used to plan a knowledge quiz on that skill.
+
+Describing the general, well-known content of a technical skill is part of this task; it is not a fact about a
+person.
+
+Rules:
+- "subtopics": 4 to 8 sub-topics, from basic to advanced.
+- Each sub-topic is a short noun phrase of at most 60 characters (for example "Closures and scope").
+- Every sub-topic is different; do not repeat one in other words.
+- Each sub-topic must be testable with short knowledge questions.
+- Never write a URL, web address or domain name.
+
+Skill:
+${skill}

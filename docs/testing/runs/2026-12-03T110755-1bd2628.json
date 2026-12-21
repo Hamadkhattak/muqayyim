@@ -1,0 +1,142 @@
+{
+  "run_id": "2026-12-03T110755-1bd2628",
+  "started_utc": "2026-12-03T06:07:55.508304+00:00",
+  "started_local": "2026-12-03 11:07 Pakistan Standard Time",
+  "duration_s": 538.9,
+  "git": {
+    "commit": "1bd2628",
+    "commit_full": "1bd2628209a30af1407e353da84d104d8b9b34d1",
+    "branch": "main",
+    "subject": "Module 7 Part 2: quiz topics, generation, question bank, dedup, per-feature API key profiles",
+    "clean": false,
+    "changed_files": 16
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "python": "3.14.4",
+    "node": "v24.11.1",
+    "npm": "11.6.2",
+    "mongodb": "8.2.5",
+    "python_packages": {
+      "torch": "2.14.1+cpu",
+      "sentence-transformers": "6.1.0",
+      "faiss-cpu": "1.15.1",
+      "numpy": "2.4.4",
+      "fastapi": "0.136.1",
+      "pymongo": "4.17.0",
+      "motor": "3.7.1",
+      "pytest": "9.0.3",
+      "spacy": "3.8.13"
+    },
+    "node_packages": {
+      "core:express": "4.22.1",
+      "core:jest": "29.7.0",
+      "core:mongoose": "7.8.9",
+      "gateway:express": "4.22.1",
+      "gateway:jest": "29.7.0",
+      "gateway:http-proxy-middleware": "2.0.9",
+      "frontend:react": "18.3.1",
+      "frontend:vite": "5.4.21",
+      "frontend:vitest": "2.1.9"
+    },
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_text_mode": "description",
+    "related_threshold": 0.73
+  },
+  "suites": [
+    {
+      "name": "ai",
+      "label": "AIServices pytest",
+      "command": "pytest -q -p no:warnings -p no:cacheprovider",
+      "exit_code": 0,
+      "wall_s": 285.8,
+      "counts": {
+        "passed": 724,
+        "failed": 0,
+        "skipped": 1,
+        "xfailed": 0,
+        "xpassed": 0,
+        "errors": 0,
+        "deselected": 6
+      },
+      "duration_s": 282.16,
+      "summary": "724 passed, 1 skipped, 6 deselected in 282.16s (0:04:42)",
+      "status": "passed"
+    },
+    {
+      "name": "ai-slow",
+      "label": "AIServices pytest -m slow (real model)",
+      "command": "-p no:warnings -p no:cacheprovider -m slow",
+      "exit_code": 0,
+      "wall_s": 81.4,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 2,
+        "xpassed": 0,
+        "errors": 0,
+        "deselected": 727
+      },
+      "duration_s": 76.15,
+      "summary": "2 passed, 727 deselected, 2 xfailed in 76.15s (0:01:16)",
+      "status": "passed"
+    },
+    {
+      "name": "core",
+      "label": "CoreServices Jest",
+      "command": "npm test",
+      "exit_code": 0,
+      "wall_s": 130.1,
+      "counts": {
+        "passed": 310,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "total": 310
+      },
+      "duration_s": 121.571,
+      "summary": "Tests: 310 passed, 310 total | Test Suites: 23 passed, 23 total",
+      "status": "passed"
+    },
+    {
+      "name": "gateway",
+      "label": "API Gateway Jest",
+      "command": "npm test",
+      "exit_code": 0,
+      "wall_s": 12.9,
+      "counts": {
+        "passed": 82,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "total": 82
+      },
+      "duration_s": 7.758,
+      "summary": "Tests: 82 passed, 82 total | Test Suites: 11 passed, 11 total",
+      "status": "passed"
+    },
+    {
+      "name": "frontend",
+      "label": "Frontend node --test + Vitest",
+      "command": "npm test",
+      "exit_code": 0,
+      "wall_s": 28.7,
+      "counts": {
+        "passed": 170,
+        "failed": 0,
+        "skipped": 0,
+        "node_passed": 46,
+        "node_failed": 0,
+        "vitest_passed": 124,
+        "vitest_failed": 0
+      },
+      "duration_s": 21.93,
+      "summary": "node --test: pass 46, fail 0 (0.5s) | Vitest: 124 passed (124) (21.4s)",
+      "status": "passed"
+    }
+  ],
+  "passed": true,
+  "known_expected_failures": "ai-slow: React↔Python (0.776) and Redux↔Redis (0.744) are strict xfails (docs/changes/09a2-embedding-model-selection.md)",
+  "raw_logs": "docs/testing/runs/raw/2026-12-03T110755-1bd2628"
+}

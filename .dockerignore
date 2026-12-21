@@ -1,0 +1,16 @@
+.git
+.github
+CoreServices/frontend
+**/node_modules
+**/tests
+**/__pycache__
+**/*.pyc
+docs
+scripts
+AIServices/eval
+AIServices/data/index
+**/.env
+**/.env.local
+**/.vercel
+*.log
+.DS_Store

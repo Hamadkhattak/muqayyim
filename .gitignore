@@ -1,0 +1,108 @@
+# ── Node.js ───────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+# package-lock.json files are tracked (reproducible installs).
+
+# ── Python ────────────────────────────────────────────────────
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.pytest_cache/
+.mypy_cache/
+
+# ── Environment / secrets ─────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Frontend build output ─────────────────────────────────────
+dist/
+build/
+.vite/
+# Exception: the curated-roles dataset build sources (hand-written scripts and the roadmap.sh topic snapshots they
+# read) are tracked; its generated output (out/) and Python caches stay ignored.
+!AIServices/data/curated/build/
+AIServices/data/curated/build/out/
+
+# ── Uploaded / test files ─────────────────────────────────────
+uploads/
+*.pdf
+*.doc
+*.docx
+*.docm
+# Exception: the fictional evaluation CVs (Module 5 career-matching evaluation) are tracked.
+!AIServices/eval/career_matching/test-cvs/
+!AIServices/eval/career_matching/test-cvs/**
+# Personal / scratch documents — always ignored, also if the document rules above change.
+*Resume*.pdf
+*resume*.pdf
+test_cv.*
+test_valid_cv.*
+AIServices/backend/rt.docx
+AIServices/backend/test.docx
+/MUQAYYIM Scope*.docx
+/Muqayyim SRS*.docx
+/Muqqayim SDS*.pdf
+
+# ── IDE ───────────────────────────────────────────────────────
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+
+# ── OS ────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs ──────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Temporary / misc ──────────────────────────────────────────
+*.tmp
+*.temp
+generate_ch4_ch5.py
+_gen_doc.py
+
+# Downloaded embedding model cache (EMBEDDING_CACHE_DIR)
+AIServices/backend/models/
+
+# Downloaded ESCO / O*NET datasets and the built FAISS index
+AIServices/data/raw/*
+!AIServices/data/raw/README.md
+AIServices/data/index/
+
+# Raw console output of scripts/run_all_tests (kept locally, not committed)
+docs/testing/runs/raw/
+
+# Downloaded AI model folders only (Hugging Face caches / weights); source folders named "models" are tracked.
+/models/
+AIServices/eval/**/models/
+*.safetensors
+*.onnx
+
+# ── MediaPipe wasm runtime (copied from node_modules by `npm run setup:mediapipe`; the model stays tracked) ──
+CoreServices/frontend/public/mediapipe/wasm/

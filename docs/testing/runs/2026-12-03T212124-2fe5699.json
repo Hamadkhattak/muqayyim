@@ -1,0 +1,142 @@
+{
+  "run_id": "2026-12-03T212124-2fe5699",
+  "started_utc": "2026-12-03T16:21:24.593304+00:00",
+  "started_local": "2026-12-03 21:21 Pakistan Standard Time",
+  "duration_s": 410.8,
+  "git": {
+    "commit": "2fe5699",
+    "commit_full": "2fe5699b1781be1c0a29dc57648aabc2bded1a1c",
+    "branch": "main",
+    "subject": "Frontend: replace top navbar with grouped collapsible sidebar",
+    "clean": false,
+    "changed_files": 31
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "python": "3.14.4",
+    "node": "v24.11.1",
+    "npm": "11.6.2",
+    "mongodb": "8.2.5",
+    "python_packages": {
+      "torch": "2.14.1+cpu",
+      "sentence-transformers": "6.1.0",
+      "faiss-cpu": "1.15.1",
+      "numpy": "2.4.4",
+      "fastapi": "0.136.1",
+      "pymongo": "4.17.0",
+      "motor": "3.7.1",
+      "pytest": "9.0.3",
+      "spacy": "3.8.13"
+    },
+    "node_packages": {
+      "core:express": "4.22.1",
+      "core:jest": "29.7.0",
+      "core:mongoose": "7.8.9",
+      "gateway:express": "4.22.1",
+      "gateway:jest": "29.7.0",
+      "gateway:http-proxy-middleware": "2.0.9",
+      "frontend:react": "18.3.1",
+      "frontend:vite": "5.4.21",
+      "frontend:vitest": "2.1.9"
+    },
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_text_mode": "description",
+    "related_threshold": 0.73
+  },
+  "suites": [
+    {
+      "name": "ai",
+      "label": "AIServices pytest",
+      "command": "pytest -q -p no:warnings -p no:cacheprovider",
+      "exit_code": 0,
+      "wall_s": 276.6,
+      "counts": {
+        "passed": 748,
+        "failed": 0,
+        "skipped": 1,
+        "xfailed": 0,
+        "xpassed": 0,
+        "errors": 0,
+        "deselected": 7
+      },
+      "duration_s": 272.34,
+      "summary": "748 passed, 1 skipped, 7 deselected in 272.34s (0:04:32)",
+      "status": "passed"
+    },
+    {
+      "name": "ai-slow",
+      "label": "AIServices pytest -m slow (real model)",
+      "command": "-p no:warnings -p no:cacheprovider -m slow",
+      "exit_code": 0,
+      "wall_s": 18.7,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 2,
+        "xpassed": 0,
+        "errors": 0,
+        "deselected": 752
+      },
+      "duration_s": 14.72,
+      "summary": "2 passed, 752 deselected, 2 xfailed in 14.72s",
+      "status": "passed"
+    },
+    {
+      "name": "core",
+      "label": "CoreServices Jest",
+      "command": "npm test",
+      "exit_code": 0,
+      "wall_s": 88.2,
+      "counts": {
+        "passed": 355,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "total": 355
+      },
+      "duration_s": 85.808,
+      "summary": "Tests: 355 passed, 355 total | Test Suites: 26 passed, 26 total",
+      "status": "passed"
+    },
+    {
+      "name": "gateway",
+      "label": "API Gateway Jest",
+      "command": "npm test",
+      "exit_code": 0,
+      "wall_s": 7.1,
+      "counts": {
+        "passed": 89,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "total": 89
+      },
+      "duration_s": 4.977,
+      "summary": "Tests: 89 passed, 89 total | Test Suites: 11 passed, 11 total",
+      "status": "passed"
+    },
+    {
+      "name": "frontend",
+      "label": "Frontend node --test + Vitest",
+      "command": "npm test",
+      "exit_code": 0,
+      "wall_s": 20.2,
+      "counts": {
+        "passed": 220,
+        "failed": 0,
+        "skipped": 0,
+        "node_passed": 50,
+        "node_failed": 0,
+        "vitest_passed": 170,
+        "vitest_failed": 0
+      },
+      "duration_s": 18.32,
+      "summary": "node --test: pass 50, fail 0 (0.3s) | Vitest: 170 passed (170) (18.0s)",
+      "status": "passed"
+    }
+  ],
+  "passed": true,
+  "known_expected_failures": "ai-slow: React↔Python (0.776) and Redux↔Redis (0.744) are strict xfails (docs/changes/09a2-embedding-model-selection.md)",
+  "raw_logs": "docs/testing/runs/raw/2026-12-03T212124-2fe5699"
+}

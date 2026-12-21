@@ -1,0 +1,50 @@
+[
+ {
+  "question_id": "6b11a4414f4358c3ea6907ac",
+  "skill": "Python",
+  "stem": "Explain how a Python decorator can accept arguments when applied to a function. What structure is typically required?",
+  "key_points": [
+   "You need a decorator factory function that takes the decorator arguments and returns the actual decorator.",
+   "This requires an extra level of nested function definitions.",
+   "The outermost function accepts the arguments, the middle function accepts the target function, and the innermost function wraps the call."
+  ],
+  "subtopic": "Advanced generators and decorators",
+  "difficulty": "medium"
+ },
+ {
+  "question_id": "6b11a4fc4f4358c3ea690822",
+  "skill": "Android Studio",
+  "stem": "Describe how Espresso handles synchronization with the app under test, and explain what can occur if background tasks are not properly synchronized.",
+  "key_points": [
+   "Espresso automatically waits for the UI thread and registered idling resources to become idle before executing actions",
+   "If background threads or asynchronous tasks run without an IdlingResource, Espresso may execute test assertions prematurely",
+   "Premature execution leads to flaky tests and inconsistent test failure results"
+  ],
+  "subtopic": "UI testing and Espresso framework",
+  "difficulty": "hard"
+ },
+ {
+  "question_id": "6b11a56f4f4358c3ea690850",
+  "skill": "Machine Learning",
+  "stem": "Explain how a decision tree recursively selects features to split the training data during construction.",
+  "key_points": [
+   "Evaluates potential split points across available features",
+   "Uses impurity criteria like Gini impurity or entropy",
+   "Selects the feature and threshold that maximize information gain or purity"
+  ],
+  "subtopic": "Supervised learning algorithms",
+  "difficulty": "medium"
+ },
+ {
+  "question_id": "6b11a45b4f4358c3ea6907c6",
+  "skill": "SQL",
+  "stem": "Explain how filtering data using the WHERE clause differs from filtering grouped data using the HAVING clause in terms of execution stage and applicability to aggregate functions.",
+  "key_points": [
+   "The WHERE clause filters individual rows before grouping takes place.",
+   "The HAVING clause filters groups after the GROUP BY operation has been performed.",
+   "WHERE cannot contain aggregate functions directly, whereas HAVING is designed specifically to filter based on aggregate results."
+  ],
+  "subtopic": "Aggregate functions and grouping",
+  "difficulty": "hard"
+ }
+]

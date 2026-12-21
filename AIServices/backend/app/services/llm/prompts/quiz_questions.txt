@@ -1,0 +1,42 @@
+# version: 3
+# Quiz question generation (Module 7). Our code plans the quiz (blueprint: type, difficulty and sub-topic of every
+# slot) and asks only for the slots it still needs. Only the skill name, its sub-topics, the slots and question texts
+# already in the bank (to avoid repeats) are sent: never user data. Answers are validated in code (one correct option,
+# 4 distinct options, slot set, sub-topics, lengths, no URLs, no repeated questions).
+# v2: the reply must be ONE JSON object with a "questions" key (a bare list was seen live, 2026-12-03).
+# v3: AVOID lists the existing questions per needed sub-topic (narrow skills repeated themselves, 2026-12-03).
+Task: Write knowledge-check questions on the skill in the SKILL data, exactly one question for each slot in the
+SLOTS data.
+
+Writing accurate questions from general, well-known knowledge of the skill is part of this task; it is not a fact
+about a person.
+
+Reply format: exactly ONE JSON object whose only key is "questions", holding the list of questions, like
+{"questions": [ ... ]}. Never reply with a bare list and never add other top-level keys.
+
+Rules:
+- Answer every slot in SLOTS once: copy its "slot" number, "type", "difficulty" and "subtopic" exactly.
+- "subtopic" must be one of the sub-topics in SUBTOPICS, written exactly as there.
+- "stem": the question, clear and self-contained, at most 300 characters.
+- Difficulty: "easy" = recall of a basic fact or term; "medium" = applying a concept to a small situation;
+  "hard" = reasoning about trade-offs, edge cases or debugging.
+- type "mcq": "options" has exactly 4 different answer options (each at most 150 characters) and "correct_index"
+  (0 to 3) points to the ONE correct option. The other options must be plausible but clearly wrong. Do not use
+  "All of the above" or "None of the above". Do not include "key_points".
+- type "short": an open question answered in 2 to 4 sentences. "key_points" lists 2 to 5 points a good answer must
+  contain (each at most 150 characters). Do not include "options" or "correct_index".
+- "explanation": why the answer is correct, at most 300 characters.
+- Every question must be different from the others and from the questions in AVOID.
+- Never write a URL, web address or domain name anywhere in the answer.
+
+Skill:
+${skill}
+
+Sub-topics:
+${subtopics}
+
+Slots:
+${slots}
+
+Questions already in use, by sub-topic (do not repeat or rephrase them; ask about a different fact or angle):
+${avoid}

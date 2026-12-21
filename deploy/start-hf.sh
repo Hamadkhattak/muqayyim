@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ─── Internal service topology (all 4 real services on localhost) ─────────────
+export AUTH_SERVICE_URL="http://127.0.0.1:3000"
+export CORE_SERVICE_URL="http://127.0.0.1:3000"
+export CORE_URL="http://127.0.0.1:3000"
+export AI_SERVICE_URL="http://127.0.0.1:8000"
+export CV_SERVICE_URL="http://127.0.0.1:8000"
+export INTERVIEW_SERVICE_URL="http://127.0.0.1:8100"
+
+# ─── Production defaults ──────────────────────────────────────────────────────
+export NODE_ENV="production"
+export TRUST_PROXY="${TRUST_PROXY:-1}"
+export FRONTEND_URL="${FRONTEND_URL:-https://muqayyim-opal.vercel.app}"
+export CORS_ORIGINS="${CORS_ORIGINS:-[\"http://127.0.0.1:3000\",\"${FRONTEND_URL}\"]}"
+
+# MongoDB database-per-service (all share MONGODB_URL from Atlas M0)
+export CORE_DB_NAME="${CORE_DB_NAME:-core_db}"
+export AI_DB_NAME="${AI_DB_NAME:-ai_db}"
+export INTERVIEW_DB_NAME="${INTERVIEW_DB_NAME:-interview_db}"
+
+# AI / Embeddings / Taxonomy
+export EMBEDDING_CACHE_DIR="/app/AIServices/backend/models"
+export EMBEDDING_AUTOLOAD="${EMBEDDING_AUTOLOAD:-true}"
+export ROLE_INDEX_AUTOLOAD="${ROLE_INDEX_AUTOLOAD:-true}"
+export PROFESSION_SOURCES="${PROFESSION_SOURCES:-curated,manual}"
+export ROLE_INDEX_DIR="/app/AIServices/data/index"
+export UPLOAD_DIRECTORY="/app/AIServices/backend/uploads"
+export TAXONOMY_WORK_DIR="/tmp/muqayyim-taxonomy"
+
+# LLM defaults
+export LLM_ENABLED="${LLM_ENABLED:-true}"
+export LLM_PROVIDER="${LLM_PROVIDER:-gemini}"
+export LLM_MODEL="${LLM_MODEL:-gemini-2.5-flash-lite}"
+
+# Map a single GEMINI_API_KEY secret to all service-specific key vars if unset
+if [[ -n "${GEMINI_API_KEY:-}" ]]; then
+  export LLM_API_KEY="${LLM_API_KEY:-$GEMINI_API_KEY}"
+  export GEMINI_API_KEY_ASSESSMENT="${GEMINI_API_KEY_ASSESSMENT:-$GEMINI_API_KEY}"
+  export GEMINI_API_KEY_INTERVIEW="${GEMINI_API_KEY_INTERVIEW:-$GEMINI_API_KEY}"
+fi
+
+# Warn clearly if persistent secrets are not supplied via Space Secrets
+if [[ -z "${JWT_SECRET:-}" ]]; then
+  echo "[warn] JWT_SECRET not set — generating ephemeral secret (sessions reset on restart)."
+  export JWT_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
+fi
+if [[ -z "${INTERNAL_API_KEY:-}" ]]; then
+  echo "[warn] INTERNAL_API_KEY not set — generating ephemeral key for internal service calls."
+  export INTERNAL_API_KEY="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
+fi
+if [[ -z "${VERIFICATION_CODE_SECRET:-}" ]]; then
+  echo "[warn] VERIFICATION_CODE_SECRET not set — generating ephemeral secret (Core requires >=32 chars)."
+  export VERIFICATION_CODE_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
+fi
+
+if [[ -z "${MONGODB_URL:-}" ]]; then
+  echo "[error] MONGODB_URL secret is required! Set it in Hugging Face Space Settings -> Secrets."
+  exit 1
+fi
+
+mkdir -p "$UPLOAD_DIRECTORY" "$ROLE_INDEX_DIR" "$TAXONOMY_WORK_DIR"
+
+# ─── Graceful shutdown ────────────────────────────────────────────────────────
+PIDS=()
+cleanup() {
+  echo "[start-hf] Shutting down services..."
+  for pid in "${PIDS[@]:-}"; do
+    kill "$pid" 2>/dev/null || true
+  done
+  wait 2>/dev/null || true
+}
+trap cleanup SIGTERM SIGINT
+
+# ─── Start downstream microservices ──────────────────────────────────────────
+echo "[start-hf] Starting CoreServices on :3000..."
+(cd /app/CoreServices && PORT=3000 node server.js) &
+PIDS+=($!)
+
+echo "[start-hf] Starting AIServices on :8000..."
+(cd /app/AIServices/backend && PORT=8000 HOST=127.0.0.1 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) &
+PIDS+=($!)
+
+echo "[start-hf] Starting InterviewService on :8100..."
+(cd /app/InterviewService && PORT=8100 HOST=127.0.0.1 python -m uvicorn app.main:app --host 127.0.0.1 --port 8100) &
+PIDS+=($!)
+
+sleep 3
+
+# ─── Foreground API Gateway on HF Space port (7860) ──────────────────────────
+GW_PORT="${PORT:-7860}"
+echo "[start-hf] Starting API Gateway on :${GW_PORT}..."
+cd "/app/API Gateway"
+PORT="$GW_PORT" exec node server.js
