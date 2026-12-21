@@ -1,0 +1,14 @@
+.git
+.github
+.vercel
+CoreServices/frontend
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/tests
+docs
+AIServices/eval
+AIServices/backend/models
+AIServices/data/raw
+AIServices/data/index
+*.log

@@ -106,3 +106,8 @@ AIServices/eval/**/models/
 
 # ── MediaPipe wasm runtime (copied from node_modules by `npm run setup:mediapipe`; the model stays tracked) ──
 CoreServices/frontend/public/mediapipe/wasm/
+
+# ── Vercel CLI local link metadata ──
+.vercel/
+.vercel
+.env*

@@ -16,7 +16,7 @@ export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
 export MKL_NUM_THREADS="${MKL_NUM_THREADS:-1}"
 export ORT_INTRA_OP_NUM_THREADS="${ORT_INTRA_OP_NUM_THREADS:-1}"
 export ORT_INTER_OP_NUM_THREADS="${ORT_INTER_OP_NUM_THREADS:-1}"
-export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=96}"
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=256}"
 
 # ─── Production defaults ──────────────────────────────────────────────────────
 export NODE_ENV="production"
@@ -98,7 +98,15 @@ echo "[start] Starting InterviewService on :8100..."
 (cd /app/InterviewService && PORT=8100 HOST=127.0.0.1 python -m uvicorn app.main:app --host 127.0.0.1 --port 8100 --workers 1) &
 PIDS+=($!)
 
-sleep 3
+for i in $(seq 1 30); do
+  if curl -sf http://127.0.0.1:3000/health >/dev/null 2>&1 \
+    && curl -sf http://127.0.0.1:8000/health >/dev/null 2>&1 \
+    && curl -sf http://127.0.0.1:8100/health >/dev/null 2>&1; then
+    echo "[start] All 3 downstream services are ready."
+    break
+  fi
+  sleep 0.5
+done
 
 # ─── Foreground API Gateway on Render port (10000) ───────────────────────────
 GW_PORT="${PORT:-10000}"
