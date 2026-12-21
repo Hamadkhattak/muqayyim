@@ -112,6 +112,15 @@ async def lifespan(app: FastAPI):
         try:
             await ensure_profession_indexes(db)
             await refresh_esco_descriptions(db)
+            if settings.SEED_CURATED_PROFESSIONS:
+                from app.services.professions.curated import parse_curated
+                from app.services.professions.imports import default_data_dir
+                from app.services.professions.store import PROFESSIONS, upsert_professions
+
+                if await db[PROFESSIONS].count_documents({"source": "curated"}) == 0:
+                    parsed = parse_curated(default_data_dir("curated"))
+                    counts = await upsert_professions(parsed["docs"], db=db)
+                    logger.info("Auto-seeded %d curated professions (%s)", len(parsed["docs"]), counts)
         except Exception as exc:  # noqa: BLE001 — the API still starts
             logger.error("Profession setup failed: %s", type(exc).__name__)
         if settings.ROLE_INDEX_AUTOLOAD:

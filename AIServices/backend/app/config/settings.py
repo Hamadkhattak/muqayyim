@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     # at startup; after the first download it is read from EMBEDDING_CACHE_DIR
     # and works fully offline.
     EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
+    # Embedding runtime backend: "sentence_transformers" (default local dev),
+    # "fastembed" (ONNX Runtime, ~150 MB RAM, no PyTorch — ideal for 512 MB Render Free),
+    # or "hf_api" (remote Hugging Face Inference API, ~0 MB local model RAM, requires HF_TOKEN).
+    EMBEDDING_BACKEND: str = os.getenv("EMBEDDING_BACKEND", "sentence_transformers")
+    HF_TOKEN: str = os.getenv("HF_TOKEN", "")
     # What is embedded per skill: "description" = "Name: description" when a
     # curated description exists (else the name); "name" = the bare name.
     EMBEDDING_TEXT_MODE: str = os.getenv("EMBEDDING_TEXT_MODE", "description")
@@ -73,6 +78,9 @@ class Settings(BaseSettings):
     MUTUAL_NN_K: int = int(os.getenv("MUTUAL_NN_K", "10"))
     # Load/rebuild the role-skill index at startup (off in unit tests).
     ROLE_INDEX_AUTOLOAD: bool = os.getenv("ROLE_INDEX_AUTOLOAD", "true").lower() != "false"
+    # Auto-seed AIServices/data/curated/modern_roles_v1.json into ai_db.professions on startup
+    # when no curated professions exist yet (useful for fresh cloud deployments).
+    SEED_CURATED_PROFESSIONS: bool = os.getenv("SEED_CURATED_PROFESSIONS", "false").lower() == "true"
 
     # Admin taxonomy jobs (09c, Module 10 FE-4). The taxonomy lock is renewed by a
     # heartbeat while a job runs; a lock whose holder died expires after the TTL.

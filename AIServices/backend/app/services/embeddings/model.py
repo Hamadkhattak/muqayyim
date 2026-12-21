@@ -55,9 +55,10 @@ def l2_normalise(vectors: np.ndarray) -> np.ndarray:
 class ModelManager:
     """The real sentence-transformers embedder, loaded in the background."""
 
-    def __init__(self, model_name: Optional[str] = None, cache_dir: Optional[str] = None):
+    def __init__(self, model_name: Optional[str] = None, cache_dir: Optional[str] = None, backend: Optional[str] = None):
         self.model_name = model_name or settings.EMBEDDING_MODEL
         self.cache_dir = cache_dir or settings.EMBEDDING_CACHE_DIR
+        self.backend = (backend or settings.EMBEDDING_BACKEND or "sentence_transformers").strip().lower()
         self.dimension: Optional[int] = None  # read from the model once loaded
         self._state = LOADING
         self._model = None
@@ -74,20 +75,71 @@ class ModelManager:
     def ready(self) -> bool:
         return self._state == READY
 
+    def _embed_via_hf_api(self, texts: List[str]) -> np.ndarray:
+        """Embed texts via the remote Hugging Face Inference API (0 MB local model RAM)."""
+        import httpx
+
+        url = f"https://router.huggingface.co/hf-inference/models/{self.model_name}/pipeline/feature-extraction"
+        headers = {"Authorization": f"Bearer {settings.HF_TOKEN}"}
+        chunks: List[np.ndarray] = []
+        with httpx.Client(timeout=30.0) as client:
+            for start in range(0, len(texts), 32):
+                batch = texts[start : start + 32]
+                resp = client.post(
+                    url,
+                    headers=headers,
+                    json={"inputs": batch, "options": {"wait_for_model": True}},
+                )
+                resp.raise_for_status()
+                arr = np.asarray(resp.json(), dtype=np.float32)
+                if arr.ndim == 1:
+                    arr = arr[np.newaxis, :]
+                elif arr.ndim == 3:
+                    arr = arr.mean(axis=1)
+                chunks.append(arr)
+        return l2_normalise(np.vstack(chunks))
+
     def load_sync(self) -> None:
         """Load the model (blocking). Cached copy first, then a one-time download."""
-        started = time.perf_counter()  # includes importing torch (~7 s on first use)
-        from sentence_transformers import SentenceTransformer
+        started = time.perf_counter()
+        if self.backend == "fastembed":
+            from fastembed import TextEmbedding
 
-        kwargs = {"cache_folder": self.cache_dir, "device": "cpu"}
-        try:
-            model = SentenceTransformer(self.model_name, local_files_only=True, **kwargs)
-        except Exception:  # not cached yet: download once
-            logger.info("Embedding model %s not cached; downloading to %s", self.model_name, self.cache_dir)
-            model = SentenceTransformer(self.model_name, **kwargs)
-        get_dimension = getattr(model, "get_embedding_dimension", None) or model.get_sentence_embedding_dimension
-        self.dimension = int(get_dimension())
-        self._model = model
+            try:
+                model = TextEmbedding(
+                    model_name=self.model_name,
+                    cache_dir=self.cache_dir,
+                    threads=1,
+                    local_files_only=True,
+                )
+            except Exception:  # not cached yet: download once
+                logger.info("FastEmbed model %s not cached; downloading to %s", self.model_name, self.cache_dir)
+                model = TextEmbedding(
+                    model_name=self.model_name,
+                    cache_dir=self.cache_dir,
+                    threads=1,
+                )
+            probe = next(iter(model.embed(["warmup"])))
+            self.dimension = int(len(probe))
+            self._model = model
+        elif self.backend == "hf_api":
+            if not settings.HF_TOKEN:
+                raise RuntimeError("HF_TOKEN is required when EMBEDDING_BACKEND=hf_api")
+            probe = self._embed_via_hf_api(["warmup"])
+            self.dimension = int(probe.shape[1])
+            self._model = "hf_api"
+        else:
+            from sentence_transformers import SentenceTransformer
+
+            kwargs = {"cache_folder": self.cache_dir, "device": "cpu"}
+            try:
+                model = SentenceTransformer(self.model_name, local_files_only=True, **kwargs)
+            except Exception:  # not cached yet: download once
+                logger.info("Embedding model %s not cached; downloading to %s", self.model_name, self.cache_dir)
+                model = SentenceTransformer(self.model_name, **kwargs)
+            get_dimension = getattr(model, "get_embedding_dimension", None) or model.get_sentence_embedding_dimension
+            self.dimension = int(get_dimension())
+            self._model = model
         self.load_seconds = round(time.perf_counter() - started, 2)
         self._state, self.error = READY, None
 
@@ -122,6 +174,11 @@ class ModelManager:
             raise ModelNotReady(self.model_name)
         if not texts:
             return np.zeros((0, self.dimension), dtype=np.float32)
+        if self.backend == "fastembed":
+            vectors = np.asarray(list(self._model.embed(list(texts), batch_size=16)), dtype=np.float32)
+            return l2_normalise(vectors)
+        if self.backend == "hf_api":
+            return self._embed_via_hf_api(list(texts))
         vectors = self._model.encode(
             list(texts), batch_size=64, convert_to_numpy=True, normalize_embeddings=True, show_progress_bar=False
         )
@@ -130,6 +187,7 @@ class ModelManager:
     def health(self) -> dict:
         return {
             "state": self._state,
+            "backend": self.backend,
             "model": self.model_name,
             "dimension": self.dimension,
             "loadSeconds": self.load_seconds,

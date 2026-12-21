@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: muqayyim-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: EMBEDDING_BACKEND
+        value: fastembed
+      - key: SEED_CURATED_PROFESSIONS
+        value: "true"
+      - key: PROFESSION_SOURCES
+        value: curated,manual
+      - key: FRONTEND_URL
+        value: https://muqayyim-opal.vercel.app
+      - key: EMAIL_SERVICE
+        value: gmail
+      - key: LLM_ENABLED
+        value: "true"
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-2.5-flash-lite
+      - key: MONGODB_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: VERIFICATION_CODE_SECRET
+        sync: false
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASSWORD
+        sync: false
+      - key: ADMIN_SEED_EMAIL
+        sync: false
+      - key: ADMIN_SEED_PASSWORD
+        sync: false
